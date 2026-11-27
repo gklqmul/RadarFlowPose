@@ -1,0 +1,24 @@
+name: radar-pose-benchmark
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pytorch=2.5.1
+  - torchvision=0.20.1
+  - pytorch-cuda=12.1
+  - numpy=1.26.3
+  - pyyaml=6.0.2
+  - h5py=3.14.0
+  - scipy=1.13.1
+  - matplotlib
+  - plotly
+  - seaborn
+  - tqdm
+  - pip
+  - pip:
+      - opencv-python-headless==4.10.0.84
+      - einops
+      - point-transformer-pytorch
+

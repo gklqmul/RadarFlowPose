@@ -1,0 +1,66 @@
+name: mmfi
+# Relative paths are resolved from the project root. Override with --data-root.
+root: data/mmfi
+input_channels: 6
+coordinate_unit: meter
+num_workers: 0
+
+experiment_overrides:
+  training:
+    fm:
+      stage1: {batch_size: 4}
+      stage2: {batch_size: 4}
+
+# Validation is also the final test split for every protocol below.
+protocol:
+  modality: mmwave
+  protocol: protocol3
+  data_unit: sequence
+  split_to_use: random_split
+  init_rand_seed: 0
+  random_split:
+    ratio: 0.9
+    random_seed: 0
+    train_dataset: {split: training, scenes: null, subjects: null, actions: all}
+    val_dataset: {split: validation, scenes: null, subjects: null, actions: all}
+  cross_scene_split:
+    train_dataset: {split: training, scenes: [E01, E02, E03], subjects: null, actions: all}
+    val_dataset: {split: validation, scenes: [E04], subjects: null, actions: all}
+  cross_subject_split:
+    train_dataset:
+      split: training
+      scenes: null
+      subjects: [S01, S02, S03, S04, S06, S07, S08, S09, S11, S12, S13, S14, S16, S17, S18, S19, S21, S22, S23, S24, S26, S27, S28, S29, S31, S32, S33, S34, S36, S37, S38, S39]
+      actions: all
+    val_dataset:
+      split: validation
+      scenes: null
+      subjects: [S05, S10, S15, S20, S25, S30, S35, S40]
+      actions: all
+  manual_split:
+    train_dataset:
+      split: training
+      scenes: null
+      subjects: [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S39, S40]
+      actions: [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21]
+    val_dataset:
+      split: validation
+      scenes: null
+      subjects: [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S39, S40]
+      actions: [A22, A23, A24, A25, A26, A27]
+
+skeleton:
+  num_joints: 17
+  root_joint: 0
+  parents: [0, 0, 1, 2, 0, 4, 5, 0, 7, 8, 9, 8, 11, 12, 8, 14, 15]
+  edges: [[0, 7], [7, 8], [8, 9], [9, 10], [0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [8, 11], [11, 12], [12, 13], [8, 14], [14, 15], [15, 16]]
+
+model_profile:
+  normalize_snr: true
+  core_joints: [0, 1, 4, 7, 8]
+  radius_end_effectors: [3, 6, 10, 13, 16]
+  loss_end_effectors: [3, 6, 10, 13, 16]
+  fm_solver: heun
+  fm_loss_method: compute_fm_loss
+  baseline: point_transformer
+  baseline_target: frame

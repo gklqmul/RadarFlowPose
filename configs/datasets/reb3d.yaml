@@ -1,0 +1,68 @@
+name: reb3d
+# Relative paths are resolved from the project root. Override with --data-root.
+root: data/reb3d
+input_channels: 6
+coordinate_unit: meter
+# REB3D preprocessing used by every REB3D model:
+# a 9-frame window (frames outside the sequence are skipped), np.unique, 256 points.
+num_points: 256
+time_offsets: [-4, -3, -2, -1, 0, 1, 2, 3, 4]
+# Sequences keep their full length. Each batch is padded to its longest sequence by
+# repeating the final frame, as collate_fn_for_cross_modal did. The original evaluation
+# counted every frame whose ground truth is non-zero, so padded frames are counted too.
+count_padded_frames: true
+num_workers: 0
+
+experiment_overrides:
+  training:
+    fm:
+      stage1: {batch_size: 16}
+      stage2: {batch_size: 4}
+
+split:
+  seed: 42
+  train_ratio: 0.90
+  # The source dataset has no independent test set; validation is the final test split.
+  test_source: validation
+
+skeleton:
+  num_joints: 27
+  root_joint: 0
+  parents: [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 3, 11, 12, 13, 14, 15, 15, 0, 18, 19, 20, 0, 22, 23, 24, 3]
+  edges:
+    - [0, 1]
+    - [1, 2]
+    - [2, 3]
+    - [3, 26]
+    - [3, 4]
+    - [4, 5]
+    - [5, 6]
+    - [6, 7]
+    - [7, 8]
+    - [8, 9]
+    - [8, 10]
+    - [3, 11]
+    - [11, 12]
+    - [12, 13]
+    - [13, 14]
+    - [14, 15]
+    - [15, 16]
+    - [15, 17]
+    - [0, 18]
+    - [18, 19]
+    - [19, 20]
+    - [20, 21]
+    - [0, 22]
+    - [22, 23]
+    - [23, 24]
+    - [24, 25]
+
+model_profile:
+  normalize_snr: true
+  core_joints: [0, 1, 2, 3, 18, 22]
+  radius_end_effectors: [9, 10, 16, 17, 20, 21, 24, 25, 26]
+  loss_end_effectors: [9, 10, 16, 17, 21, 24, 25, 26]
+  fm_solver: heun
+  fm_loss_method: compute_fm_loss
+  baseline: point_transformer
+  baseline_target: frame

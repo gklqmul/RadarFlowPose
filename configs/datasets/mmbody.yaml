@@ -1,0 +1,59 @@
+name: mmbody
+# Relative paths are resolved from the project root. Override with --data-root.
+root: data/mmbody
+input_channels: 6
+coordinate_unit: meter
+num_workers: 8
+
+experiment_overrides:
+  training:
+    fm:
+      stage1: {batch_size: 32}
+      stage2: {batch_size: 16}
+
+# The original selected mmBody stages intentionally use different windows.
+fm_windows:
+  stage1:
+    clip_frames: 50
+    overlap: 5
+  stage2:
+    clip_frames: 250
+    overlap: 2
+num_points: 128
+skip_head: 0
+skip_tail: 0
+
+# P4Transformer keeps its original short clip and five-channel preprocessing.
+p4_clip_frames: 5
+p4_clip_step: 1
+p4_num_points: 1024
+
+split:
+  seed: 42
+  train_sequence_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  validation:
+    # Use window_ratio to reproduce the original 95/5 split.
+    # Use sequence_ids to hold out complete sequences instead.
+    mode: window_ratio
+    ratio: 0.05
+    sequence_ids: []
+  # Test paths are root/test/<scene>/sequence_<id>.
+  test_scenes: all
+  test_sequence_ids: [0, 1]
+
+skeleton:
+  num_joints: 22
+  root_joint: 0
+  parents: [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14, 16, 17, 18, 19]
+  edges: [[0, 3], [3, 6], [6, 9], [9, 12], [12, 15], [0, 1], [1, 4], [4, 7], [7, 10], [0, 2], [2, 5], [5, 8], [8, 11], [9, 13], [13, 16], [16, 18], [18, 20], [9, 14], [14, 17], [17, 19], [19, 21]]
+
+model_profile:
+  # mmBody intentionally differs from REB3D and MM-Fi.
+  normalize_snr: false
+  core_joints: [0, 3, 6, 9]
+  radius_end_effectors: [15, 10, 11, 20, 21]
+  loss_end_effectors: [15, 10, 11, 20, 21]
+  fm_solver: euler
+  fm_loss_method: compute_refine_loss
+  baseline: p4transformer
+  baseline_target: final_frame

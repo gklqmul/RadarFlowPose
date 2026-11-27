@@ -1,0 +1,123 @@
+project:
+  name: radar-pose-benchmark
+  output_dir: runs
+  device: cuda
+  seed: 42
+
+# These values are the defaults used when no command-line override is supplied.
+experiment:
+  dataset: reb3d
+  pipeline: fm
+  mode: test
+  stage: stage2
+
+dataset_configs:
+  reb3d: configs/datasets/reb3d.yaml
+  mmfi: configs/datasets/mmfi.yaml
+  mmbody: configs/datasets/mmbody.yaml
+
+# Checkpoint locations, relative to the project root.
+# Training saves the best model here (and in its run directory); testing loads from here.
+# Stage 2 training loads and freezes the Stage 1 checkpoint listed for the same dataset.
+checkpoints:
+  reb3d:
+    stage1: checkpoints/reb3d/fm_stage1.pt
+    stage2: checkpoints/reb3d/fm_stage2.pt
+    point_transformer: checkpoints/reb3d/point_transformer.pt
+  mmfi:
+    stage1: checkpoints/mmfi/fm_stage1.pt
+    stage2: checkpoints/mmfi/fm_stage2.pt
+    point_transformer: checkpoints/mmfi/point_transformer.pt
+  mmbody:
+    stage1: checkpoints/mmbody/fm_stage1.pt
+    stage2: checkpoints/mmbody/fm_stage2.pt
+    p4transformer: checkpoints/mmbody/p4transformer.pt
+
+models:
+  fm:
+    in_channels: 6
+    radar_embed_dim: 256
+    num_latents: 64
+    refine_embed_dim: 512
+    local_radius: 0.1
+    use_direct_head: false
+  point_transformer:
+    input_dim: 128
+    depth: 4
+  p4transformer:
+    radius: 0.7
+    nsamples: 32
+    spatial_stride: 32
+    temporal_kernel_size: 3
+    temporal_stride: 1
+    emb_relu: false
+    dim: 1024
+    depth: 5
+    heads: 8
+    dim_head: 128
+    mlp_dim: 2048
+    output_dim: 66
+    features: 2
+
+training:
+  fm:
+    stage1:
+      batch_size: 16
+      epochs: 200
+      learning_rate: 0.0001
+      weight_decay: 0.01
+      gradient_clip: 1.0
+      scheduler_patience: 3
+      scheduler_factor: 0.5
+      validate_every: 2
+      amp_dtype: bfloat16
+    stage2:
+      batch_size: 4
+      epochs: 150
+      learning_rate: 0.0001
+      weight_decay: 0.01
+      gradient_clip: 1.0
+      scheduler_patience: 3
+      scheduler_factor: 0.5
+      validate_every: 1
+      amp_dtype: bfloat16
+      load_stage1: true
+      freeze_stage1: true
+  point_transformer:
+    batch_size: 64
+    epochs: 250
+    learning_rate: 0.0001
+    weight_decay: 0.01
+    gradient_clip: 1.0
+    scheduler_patience: 3
+    scheduler_factor: 0.5
+    validate_every: 3
+    amp_dtype: float16
+  p4transformer:
+    batch_size: 16
+    epochs: 350
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    gradient_clip: 1.0
+    scheduler_patience: 10
+    scheduler_factor: 0.1
+    validate_every: 1
+    amp_dtype: float16
+    lr_milestones: [100, 200]
+    lr_gamma: 0.1
+    lr_warmup_epochs: 10
+
+inference:
+  reb3d:
+    steps: 1
+  mmfi:
+    steps: 5
+  mmbody:
+    steps: 2
+
+evaluation:
+  root_relative: true
+  pck_thresholds_mm: [50, 100]
+  auc_max_threshold_mm: 150
+  auc_step_mm: 5
+  save_predictions: false
