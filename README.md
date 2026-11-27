@@ -1,4 +1,6 @@
-# Radar Pose Benchmark
+# RadarFlowPose
+
+Official implementation of **"RadarFlowPose: Vision-Inspired Coarse-to-Fine Skeleton Refinement with Flow Matching"**, accepted at **NeurIPS 2026**.
 
 Radar-based 3D human pose estimation with a two-stage flow-matching (FM) model, evaluated on three public mmWave datasets against point-cloud baselines.
 
